@@ -14,7 +14,6 @@ Related: [#5](https://github.com/meloning/mega-coffee-employee-manage-project/is
 
 - EntityManager.lock()
 - 낙관적/비관적 락
-- 네임드락
 - 분산락
 
 ## 실험
