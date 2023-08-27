@@ -40,7 +40,7 @@
 <div markdown="1">
 
 - [[동시성 이슈|동시성‐이슈‐해결‐문서]]
-- [[Redoc API 문서 도입 과정|]]
+- [[Redoc API 문서 도입 과정|Redoc‐도입과정중‐겪은‐이슈]]
 
 </div>
 </details>
