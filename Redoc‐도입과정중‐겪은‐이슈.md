@@ -110,4 +110,4 @@ theme:
         - lang: Python
 ```
 
-위와 같이 명시하여 commit 후 github action의 validate step이 성공적으로 통과되었습니다.
+위와 같이 명시하여 commit + push한 후 github action의 validate step이 성공적으로 통과되었습니다.
