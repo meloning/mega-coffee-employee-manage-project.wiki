@@ -11,7 +11,7 @@
 </details>
 
 ## 프로젝트 구조
-- [프로젝트 구조]()
+- [프로젝트 구조](https://github.com/meloning/mega-coffee-employee-manage-project/wiki/%EB%AA%A8%EB%93%88%E2%80%90%EA%B5%AC%EC%A1%B0)
 
 ## 아키텍처 히스토리
 <details>
