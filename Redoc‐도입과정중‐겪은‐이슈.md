@@ -1,3 +1,85 @@
+## OAS artifact중 json 형식 에러
+
+```kotlin
+val initialDocsFile = File("${project.file("src/test/resources")}/docs/initial-overview.md")
+
+configure<OpenApi3Extension> {
+    setServer("http://localhost:9000")
+    title = "MGC Employee Manage OAS"
+    version = "1.0.0"
+    description = initialDocsFile.readText()
+    format = "yaml"
+    outputFileNamePrefix = "incomplete_openapi3"
+}
+```
+
+```bash
+./gradlew openapi3
+```
+
+openapi3 task를 실행하면 check → test → openapi3 순서로 task가 실행되며 configure에서 설정한 outputFileNamePrefix 값에 맞춰서 `incomplete_openapi3.yaml` 파일이 생성됩니다.
+
+생성된 yaml파일을 가지구 preview 또는 web에서 랜더링할 경우 아래와 같이 json format이 깨지는 현상을 발견하였습니다.
+
+![Screenshot from 2023-08-31 10-19-22](https://github.com/meloning/mega-coffee-employee-manage-project/assets/50299857/5217695a-c57a-4366-8394-b70aa897bbd3)
+
+```kotlin
+object ObjectMapperUtils {
+		private val OBJECT_MAPPER: ObjectMapper = jacksonObjectMapper().apply {
+        configure(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS, false)
+        disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES)
+    }
+
+		fun toPrettyJson(source: Any?): String {
+        val sourceForSerialization = source ?: return Constant.NULL_STR
+
+        try {
+            return OBJECT_MAPPER.writerWithDefaultPrettyPrinter().writeValueAsString(sourceForSerialization)
+        } catch (ioe: IOException) {
+            throw JsonWriteException(ioe)
+        }
+    }
+}
+```
+
+```kotlin
+val jsonCreateUserRequest = ObjectMapperUtils.toPrettyJson(createUserRequest)
+```
+
+위와 같이 ObjectMapper의 toPrettyJson 함수 내에서 구현한 writerWithDefaultPrettyPrinter에 의해 Json format 그대로 문자열 형태로 저장되도록 설정하였고, Yaml 파일로 변환하는 과정에서 문자열로 인식하여 문자열 기호인 `|-` (Literal Block Scalar) 로 변환됩니다.
+
+저는 ObjectMapper.writerWithDefaultPrettyPrinter 설정을 통해 Json format을 유지한 문자열을 출력시키도록 하면서 최종 산출물인 `incomplete_openapi3.yaml` 에서도 json format이 유지되길 원했습니다.
+
+이를 해결하기 위해 여러 테스트를 해보는 도중 발견한 것은 Literal Block Scalar(`|-`)를 없애고 Json Object 구조 자체를 yaml value로 표현하면 json format이 유지된다는 점을 확인하였습니다.
+
+![Screenshot from 2023-08-31 10-57-54](https://github.com/meloning/mega-coffee-employee-manage-project/assets/50299857/bdb3264f-c5a6-4967-b1bc-9e4770e38ebf)
+
+따라서, `incomplete_openapi3.yaml` 파일에서 json format을 표현하는 구간의 Literal Block Scalar(`|-`)를 없애기 위해 아래와 같이 custom task를 만들어서 해결하였습니다.
+
+```kotlin
+tasks.withType(OpenApi3Task::class) {
+	  finalizedBy("removeBlockScalarsFromYaml")
+}
+
+tasks.register("removeBlockScalarsFromYaml") {
+    dependsOn("openapi3")
+    doLast {
+        val inputFile = File("${project.buildDir}/api-spec/incomplete_openapi3.yaml")
+	val outputFile = File("${project.buildDir}/api-spec/openapi3.yaml")
+		
+	val yamlData = inputFile.readText()
+		
+	val cleanedYamlData = yamlData.replace(Regex("value: \\|-"), "value:")
+		
+	outputFile.writeText(cleanedYamlData)
+    }
+}
+```
+
+산출된 `incomplete_openapi3.yaml` 파일을 읽어 regex를 통해 json format을 표현하는 구간의 Literal Block Scalar를 찾아 제거하고 openapi3.yaml파일로 새로 생성되도록 구현하였습니다.
+
+그리고 이 custom Task는 openapi3 이후에 동작하도록 finalizedBy를 통해 등록함으로써 openapi3 task를 실행하면 자동으로 custom task인 removeBlockScalarsFromYaml 이 실행되도록 설정하였습니다.
+
 ## Redoc validate시 error 이슈
 
 ![Screenshot from 2023-08-28 02-00-36](https://github.com/meloning/mega-coffee-employee-manage-project/assets/50299857/0e9a4c2a-49b7-4db0-9ea7-67a26a1be6e9)
