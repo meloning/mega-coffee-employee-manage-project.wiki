@@ -48,7 +48,7 @@ val jsonCreateUserRequest = ObjectMapperUtils.toPrettyJson(createUserRequest)
 
 위와 같이 ObjectMapper의 toPrettyJson 함수 내에서 구현한 writerWithDefaultPrettyPrinter에 의해 Json format 그대로 문자열 형태로 저장되도록 설정하였고, Yaml 파일로 변환하는 과정에서 문자열로 인식하여 문자열 기호인 `|-` (Literal Block Scalar) 로 변환됩니다.
 
-저는 ObjectMapper.writerWithDefaultPrettyPrinter 설정을 통해 Json format을 유지한 문자열을 출력시키도록 하면서 최종 산출물인 `incomplete_openapi3.yaml` 에서도 json format이 유지되길 원했습니다.
+저는 ObjectMapper.writerWithDefaultPrettyPrinter 설정을 통해 Json format을 유지한 문자열을 표현하면서 최종 산출물인 `incomplete_openapi3.yaml` 에서도 json format이 유지되길 원했습니다.
 
 이를 해결하기 위해 여러 테스트를 해보는 도중 발견한 것은 Literal Block Scalar(`|-`)를 없애고 Json Object 구조 자체를 yaml value로 표현하면 json format이 유지된다는 점을 확인하였습니다.
 
