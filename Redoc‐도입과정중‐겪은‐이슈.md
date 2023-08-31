@@ -25,12 +25,12 @@ openapi3 task를 실행하면 check → test → openapi3 순서로 task가 실�
 
 ```kotlin
 object ObjectMapperUtils {
-		private val OBJECT_MAPPER: ObjectMapper = jacksonObjectMapper().apply {
+    private val OBJECT_MAPPER: ObjectMapper = jacksonObjectMapper().apply {
         configure(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS, false)
         disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES)
     }
 
-		fun toPrettyJson(source: Any?): String {
+    fun toPrettyJson(source: Any?): String {
         val sourceForSerialization = source ?: return Constant.NULL_STR
 
         try {
